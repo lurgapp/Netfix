@@ -1,0 +1,37 @@
+# Production-only Compose override for the NetFix measurement API.
+#
+# Usage from /opt/lurg:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+#     -f netfix-speed/docker-compose.netfix.yml up -d --build netfix-api
+#
+# Relative build context is resolved against the Compose project directory
+# (/opt/lurg), where deploy.sh installs ./server.
+services:
+  netfix-api:
+    build: ./netfix-speed/server
+    image: lurg-netfix-speed:1.0.0
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      HOST: 0.0.0.0
+      NODE_NAME: lurg-edge-ru1
+      NODE_REGION: RU
+      NODE_PUBLIC_IP: 89.125.56.225
+      NODE_PORT: "443"
+    mem_limit: 128m
+    cpus: "0.5"
+    pids_limit: 64
+    read_only: true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111110" />
+  <meta name="description" content="NetFix Speed & Route — реальный замер скорости канала и диагностика маршрута до узла netfix.lurg.pro: DNS, TCP :443, TLS/HTTPS." />
+  <title>NetFix Speed & Route — Lurg</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://netfix.lurg.pro/" />
+  <link rel="stylesheet" href="/fonts.css?v=20261127" />
+  <link rel="stylesheet" href="/netfix.css?v=20261127b" />
+</head>
+<body data-probe-host="netfix.lurg.pro">
+
+  <header>
+    <a class="logo" href="/" aria-label="NetFix Speed & Route, на главную">
+      <span>NETFIX</span>
+      <span class="logo-badge">LURG.PRO</span>
+    </a>
+    <nav class="header-nav" aria-label="Навигация">
+      <a href="/about">О приложении</a>
+      <a href="/download/netfix.apk">Android APK</a>
+      <a href="https://account.lurg.pro">Lurg ID</a>
+      <a href="https://lurg.pro">Все сервисы</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Top Speedtest Counters -->
+    <div class="metrics-strip">
+      <div class="metric-box">
+        <div class="metric-label"><span class="dot-dl"></span> Скачивание</div>
+        <div class="metric-val" id="valDl">—</div>
+        <div class="metric-unit">Мбит/с</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label"><span class="dot-ul"></span> Загрузка</div>
+        <div class="metric-val" id="valUl">—</div>
+        <div class="metric-unit">Мбит/с</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Пинг</div>
+        <div class="metric-val" id="valPing">—</div>
+        <div class="metric-unit">мс</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Джиттер</div>
+        <div class="metric-val" id="valJitter">—</div>
+        <div class="metric-unit">мс</div>
+      </div>
+    </div>
+
+    <!-- Speedtest Gauge + GO Button -->
+    <div class="gauge-stage">
+      <svg class="gauge-svg" viewBox="0 0 320 280" role="img" aria-label="Спидометр от 0 до 1000 Мбит/с">
+        <!-- 240-degree arc centered at (160, 155), r=125 -->
+        <path class="gauge-track" d="M 51.7 217.5 A 125 125 0 1 1 268.3 217.5" />
+        <path class="gauge-progress" id="gaugeArc" d="M 51.7 217.5 A 125 125 0 1 1 268.3 217.5" />
+
+        <!-- Scale numbers -->
+        <text x="44" y="238" class="tick-label">0</text>
+        <text x="18" y="155" class="tick-label">50</text>
+        <text x="58" y="65" class="tick-label">100</text>
+        <text x="160" y="20" class="tick-label">250</text>
+        <text x="262" y="65" class="tick-label">500</text>
+        <text x="302" y="155" class="tick-label">750</text>
+        <text x="278" y="238" class="tick-label">1000</text>
+      </svg>
+
+      <div class="center-hub">
+        <button class="go-btn" id="goBtn" type="button" aria-label="Начать замер скорости и диагностику">GO</button>
+        <div class="live-speed-box" id="liveBox" aria-live="polite">
+          <div class="live-phase" id="livePhase">DOWNLOAD</div>
+          <div class="live-number" id="liveNum">0.0</div>
+          <div class="live-unit">Мбит/с</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connection Details -->
+    <div class="server-strip">
+      <div class="server-item">Провайдер: <strong id="metaProvider">Определяем…</strong></div>
+      <div class="server-item">ASN: <strong id="metaAsn">—</strong></div>
+      <div class="server-item">Ваш IP: <strong id="metaIp">—</strong></div>
+      <div class="server-item">Узел теста: <strong id="metaNode">netfix.lurg.pro (443)</strong></div>
+    </div>
+
+    <!-- NetFix 4-Stage Route Verification -->
+    <section class="route-card" aria-labelledby="routeTitle">
+      <div class="route-header">
+        <span class="route-title" id="routeTitle">Диагностика маршрута NetFix (таймаут 2600 мс)</span>
+        <button class="btn-action" id="copyBtn" type="button" disabled>Скопировать отчёт</button>
+      </div>
+
+      <div class="route-steps">
+        <div class="step-pill" id="hop-0">
+          <div class="step-name">1. Шлюз</div>
+          <div class="step-stat" id="hop-stat-0">Ожидание</div>
+        </div>
+        <div class="step-pill" id="hop-1">
+          <div class="step-name">2. DNS</div>
+          <div class="step-stat" id="hop-stat-1">Ожидание</div>
+        </div>
+        <div class="step-pill" id="hop-2">
+          <div class="step-name">3. TCP :443</div>
+          <div class="step-stat" id="hop-stat-2">Ожидание</div>
+        </div>
+        <div class="step-pill" id="hop-3">
+          <div class="step-name">4. TLS / HTTPS</div>
+          <div class="step-stat" id="hop-stat-3">Ожидание</div>
+        </div>
+      </div>
+
+      <div class="verdict-line">
+        <span id="verdictText" aria-live="polite">Нажмите GO, чтобы измерить скорость канала и проверить доступность узлов.</span>
+        <button class="btn-action" id="restartBtn" type="button" hidden>↻ Замерить снова</button>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="noscript-note">Для реальных замеров нужен JavaScript. Включите его в браузере и обновите страницу.</p>
+    </noscript>
+  </main>
+
+  <script src="/netfix.js?v=20261127e" defer></script>
+</body>
+</html>
